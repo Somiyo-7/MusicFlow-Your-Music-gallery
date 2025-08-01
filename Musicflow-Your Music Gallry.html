@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicFlow - Your Music Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1db954;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px 12px 50px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.3);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #b3b3b3;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #1db954;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1ed760;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(29, 185, 84, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b3b3b3;
+            border: 1px solid #b3b3b3;
+        }
+
+        .btn-secondary:hover {
+            color: white;
+            border-color: white;
+        }
+
+        .btn-premium {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .btn-premium:hover {
+            background: linear-gradient(135deg, #ffed4e 0%, #ffd700 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Premium Badge */
+        .premium-badge {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* Subscription Status Bar */
+        .subscription-bar {
+            position: fixed;
+            top: 80px;
+            width: 100%;
+            padding: 12px 2rem;
+            background: rgba(255, 215, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            z-index: 999;
+            display: none;
+        }
+
+        .subscription-bar.show {
+            display: block;
+        }
+
+        .subscription-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .usage-indicator {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .usage-bar {
+            width: 200px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .usage-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #1db954 0%, #ffd700 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Add Song Button */
+        .add-song-btn {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #1db954;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(29, 185, 84, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .add-song-btn:hover {
+            background: #1ed760;
+            transform: scale(1.1);
+        }
+
+        .add-song-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* File Upload Modal */
+        .upload-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .upload-modal.active {
+            display: flex;
+        }
+
+        .upload-content {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(40px);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(29, 185, 84, 0.5);
+            border-radius: 12px;
+            padding: 3rem 1rem;
+            margin: 2rem 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #1db954;
+            background: rgba(29, 185, 84, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: #1ed760;
+            background: rgba(29, 185, 84, 0.2);
+        }
+
+        .upload-area.disabled {
+            border-color: #666;
+            background: rgba(102, 102, 102, 0.1);
+            cursor: not-allowed;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #1db954;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+        }
+
+        .upload-limit-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #ffc107;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            width: 250px;
+            height: calc(100vh - 80px);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 2rem 1rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #b3b3b3;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #b3b3b3;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-item.active {
+            background: rgba(29, 185, 84, 0.2);
+            color: #1db954;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            margin-top: 80px;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+            padding-bottom: 120px;
+        }
+
+        .main-content.with-subscription-bar {
+            margin-top: 130px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #ffffff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .show-all {
+            color: #b3b3b3;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .show-all:hover {
+            color: white;
+        }
+
+        /* Music Grid */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .music-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .music-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(29, 185, 84, 0.1) 0%, rgba(30, 215, 96, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .music-card:hover::before {
+            opacity: 1;
+        }
+
+        .music-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .play-button {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 48px;
+            height: 48px;
+            background: #1db954;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .music-card:hover .play-button {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .play-button:hover {
+            background: #1ed760;
+            transform: scale(1.1);
+        }
+
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-artist {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Premium Promotion Banner */
+        .premium-banner {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-banner::before {
+            content: '✨';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 2rem;
+        }
+
+        .premium-banner::after {
+            content: '🎵';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+        }
+
+        .premium-banner h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .premium-banner p {
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+
+        /* Player Bar */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 90px;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            z-index: 1000;
+        }
+
+        .current-track {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 250px;
+        }
+
+        .track-image {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .track-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .track-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .track-info p {
+            font-size: 0.8rem;
+            color: #b3b3b3;
+        }
+
+        .player-controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .control-btn:hover {
+            color: white;
+        }
+
+        .control-btn.play {
+            background: white;
+            color: black;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 500px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress {
+            height: 100%;
+            background: #1db954;
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+            transition: width 0.1s ease;
+        }
+
+        .progress::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .progress-container:hover .progress::after {
+            opacity: 1;
+        }
+
+        .time {
+            font-size: 0.8rem;
+            color: #b3b3b3;
+            min-width: 40px;
+        }
+
+        .volume-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 150px;
+            justify-content: flex-end;
+        }
+
+        .volume-bar {
+            width: 80px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .volume-progress {
+            height: 100%;
+            background: #1db954;
+            border-radius: 2px;
+            width: 70%;
+        }
+
+        /* Subscription Modal */
+        .subscription-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .subscription-modal.active {
+            display: flex;
+        }
+
+        .subscription-content {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(40px);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .pricing-plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .pricing-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .pricing-card.popular {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .pricing-card.popular::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffd700;
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1db954;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-period {
+            color: #b3b3b3;
+            margin-bottom: 2rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .plan-features li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-features li::before {
+            content: '✓';
+            color: #1db954;
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(40px);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #b3b3b3;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(29, 185, 84, 0.3);
+        }
+
+        .social-login {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .navbar {
+                padding: 1rem;
+            }
+
+            .search-container {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .music-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .player-bar {
+                padding: 0 1rem;
+            }
+
+            .progress-container {
+                width: 200px;
+            }
+
+            .volume-controls {
+                display: none;
+            }
+
+            .pricing-plans {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #1db954;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Pulse Animation for Active Elements */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Audio Visualizer */
+        .visualizer {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 20px;
+            margin-left: 10px;
+        }
+
+        .visualizer-bar {
+            width: 3px;
+            background: #1db954;
+            border-radius: 2px;
+            animation: visualize 0.8s ease-in-out infinite alternate;
+        }
+
+        .visualizer-bar:nth-child(1) { animation-delay: 0s; }
+        .visualizer-bar:nth-child(2) { animation-delay: 0.1s; }
+        .visualizer-bar:nth-child(3) { animation-delay: 0.2s; }
+        .visualizer-bar:nth-child(4) { animation-delay: 0.3s; }
+        .visualizer-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes visualize {
+            0% { height: 5px; }
+            100% { height: 20px; }
+        }
+
+        /* Upload Progress */
+        .upload-progress {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .progress-bar-upload {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1db954;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Limit Reached Modal */
+        .limit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .limit-modal.active {
+            display: flex;
+        }
+
+        .limit-content {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(40px);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            border: 2px solid #ffd700;
+            position: relative;
+        }
+
+        .limit-icon {
+            font-size: 4rem;
+            color: #ffd700;
+            margin-bottom: 1rem;
+        }
+
+        .countdown-timer {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-size: 1.2rem;
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-music"></i>
+            <span>MusicFlow</span>
+        </div>
+        
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-bar" placeholder="What do you want to play?" id="searchInput">
+        </div>
+        
+        <div class="nav-actions" id="navActions">
+            <a href="#" class="btn btn-secondary" onclick="openModal('loginModal')">Log in</a>
+            <a href="#" class="btn btn-primary" onclick="openModal('signupModal')">Sign up</a>
+        </div>
+    </nav>
+
+    <!-- Subscription Status Bar -->
+    <div class="subscription-bar" id="subscriptionBar">
+        <div class="subscription-info">
+            <div class="usage-indicator">
+                <span id="usageText">Songs uploaded: 0/10</span>
+                <div class="usage-bar">
+                    <div class="usage-progress" id="usageProgress" style="width: 0%"></div>
+                </div>
+                <span id="timeRemainingText">5h 00m remaining</span>
+            </div>
+            <button class="btn btn-premium" onclick="openModal('subscriptionModal')">
+                <i class="fas fa-crown"></i> Upgrade to Premium
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Song Button -->
+    <button class="add-song-btn" id="addSongBtn" onclick="checkUploadLimit()" title="Add new song">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-item active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="sidebar-item">
+                <i class="fas fa-search"></i>
+                <span>Search</span>
+            </div>
+            <div class="sidebar-item">
+                <i class="fas fa-list"></i>
+                <span>Your Library</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-item" onclick="checkUploadLimit()">
+                <i class="fas fa-plus"></i>
+                <span>Add Songs</span>
+            </div>
+            <div class="sidebar-item">
+                <i class="fas fa-heart"></i>
+                <span>Liked Songs</span>
+            </div>
+            <div class="sidebar-item" onclick="openModal('subscriptionModal')">
+                <i class="fas fa-crown"></i>
+                <span>Go Premium</span>
+            </div>
+        </div>
+        
+        <div class="sidebar-section">
+            <div class="sidebar-title">Your Music</div>
+            <div id="userSongsList">
+                <!-- User songs will be added here -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Hero Section -->
+        <section class="hero fade-in-up">
+            <div class="hero-content">
+                <h1>Welcome to MusicFlow</h1>
+                <p>Upload your music, discover new sounds, and enjoy high-quality streaming</p>
+                <a href="#" class="btn btn-primary" onclick="checkUploadLimit()">Add Your Music</a>
+            </div>
+        </section>
+
+        <!-- Premium Banner (shown for free users) -->
+        <section class="premium-banner fade-in-up" id="premiumBanner" style="display: none;">
+            <h3>🎵 Upgrade to MusicFlow Premium</h3>
+            <p>Unlimited uploads, high-quality streaming, and exclusive features</p>
+            <button class="btn" style="background: #000; color: #ffd700; border: 2px solid #ffd700;" onclick="openModal('subscriptionModal')">
+                <i class="fas fa-crown"></i> Get Premium
+            </button>
+        </section>
+
+        <!-- Your Music -->
+        <section class="fade-in-up">
+            <div class="section-header">
+                <h2 class="section-title">Your Music Library</h2>
+                <a href="#" class="show-all" onclick="checkUploadLimit()">Add more</a>
+            </div>
+            
+            <div class="music-grid" id="userMusic">
+                <!-- User uploaded songs will be populated here -->
+            </div>
+        </section>
+
+        <!-- Sample Songs -->
+        <section class="fade-in-up">
+            <div class="section-header">
+                <h2 class="section-title">Sample Tracks</h2>
+                <a href="#" class="show-all">Explore</a>
+            </div>
+            
+            <div class="music-grid" id="sampleSongs">
+                <!-- Sample songs will be populated here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Player Bar -->
+    <div class="player-bar">
+        <div class="current-track">
+            <div class="track-image" id="playerTrackImage">
+                <i class="fas fa-music"></i>
+            </div>
+            <div class="track-info">
+                <h4 id="currentTrackTitle">Select a song</h4>
+                <p id="currentTrackArtist">Unknown Artist</p>
+            </div>
+            <div class="visualizer" id="audioVisualizer" style="display: none;">
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+                <div class="visualizer-bar"></div>
+            </div>
+        </div>
+        
+        <div class="player-controls">
+            <div class="control-buttons">
+                <button class="control-btn" id="shuffleBtn">
+                    <i class="fas fa-shuffle"></i>
+                </button>
+                <button class="control-btn" id="prevBtn">
+                    <i class="fas fa-step-backward"></i>
+                </button>
+                <button class="control-btn play" id="playPauseBtn">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button class="control-btn" id="nextBtn">
+                    <i class="fas fa-step-forward"></i>
+                </button>
+                <button class="control-btn" id="repeatBtn">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+            
+            <div class="progress-container">
+                <span class="time" id="currentTime">0:00</span>
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <span class="time" id="totalTime">0:00</span>
+            </div>
+        </div>
+        
+        <div class="volume-controls">
+            <button class="control-btn" id="volumeBtn">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <div class="volume-bar" id="volumeBar">
+                <div class="volume-progress" id="volumeProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="upload-modal" id="uploadModal">
+        <div class="upload-content">
+            <button class="close-modal" onclick="closeModal('uploadModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2>Add Music to Your Library</h2>
+            
+            <div class="upload-limit-warning" id="uploadLimitWarning" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Upload Limit:</strong> You can upload <span id="remainingSongs">10</span> more songs. 
+                <a href="#" onclick="openModal('subscriptionModal')" style="color: #ffd700;">Upgrade to Premium</a> for unlimited uploads.
+            </div>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-text">Drag & drop audio files here</div>
+                <div class="upload-subtext">or click to browse (MP3, WAV, FLAC, M4A)</div>
+                <input type="file" class="file-input" id="fileInput" multiple accept="audio/*">
+            </div>
+            
+            <div class="upload-progress" id="uploadProgress">
+                <div class="progress-bar-upload">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="uploadStatus">Uploading...</p>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-primary" id="chooseFilesBtn" onclick="document.getElementById('fileInput').click()">
+                    Choose Files
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Modal -->
+    <div class="subscription-modal" id="subscriptionModal">
+        <div class="subscription-content">
+            <button class="close-modal" onclick="closeModal('subscriptionModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2>Choose Your Plan</h2>
+            <p style="color: #b3b3b3; margin-bottom: 2rem;">Unlock unlimited music uploads and premium features</p>
+            
+            <div class="pricing-plans">
+                <div class="pricing-card">
+                    <div class="plan-name">Free</div>
+                    <div class="plan-price">$0</div>
+                    <div class="plan-period">forever</div>
+                    <ul class="plan-features">
+                        <li>10 song uploads per 5 hours</li>
+                        <li>Basic music player</li>
+                        <li>Standard audio quality</li>
+                        <li>Community support</li>
+                    </ul>
+                    <button class="btn btn-secondary" style="width: 100%;" onclick="selectPlan('free')">Current Plan</button>
+                </div>
+                
+                <div class="pricing-card popular">
+                    <div class="plan-name">Premium</div>
+                    <div class="plan-price">$9.99</div>
+                    <div class="plan-period">per month</div>
+                    <ul class="plan-features">
+                        <li>Unlimited song uploads</li>
+                        <li>Advanced music player</li>
+                        <li>High-quality audio</li>
+                        <li>Cloud sync across devices</li>
+                        <li>Priority support</li>
+                        <li>No ads</li>
+                        <li>Exclusive themes</li>
+                    </ul>
+                    <button class="btn btn-premium" style="width: 100%;" onclick="selectPlan('premium')">
+                        <i class="fas fa-crown"></i> Get Premium
+                    </button>
+                </div>
+                
+                <div class="pricing-card">
+                    <div class="plan-name">Pro</div>
+                    <div class="plan-price">$19.99</div>
+                    <div class="plan-period">per month</div>
+                    <ul class="plan-features">
+                        <li>Everything in Premium</li>
+                        <li>Advanced analytics</li>
+                        <li>Collaboration features</li>
+                        <li>API access</li>
+                        <li>White-label options</li>
+                        <li>24/7 phone support</li>
+                    </ul>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="selectPlan('pro')">
+                        <i class="fas fa-star"></i> Get Pro
+                    </button>
+                </div>
+            </div>
+            
+            <p style="margin-top: 2rem; color: #b3b3b3; font-size: 0.9rem;">
+                All plans include a 7-day free trial. Cancel anytime.
+            </p>
+        </div>
+    </div>
+
+    <!-- Upload Limit Reached Modal -->
+    <div class="limit-modal" id="limitModal">
+        <div class="limit-content">
+            <div class="limit-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2>Upload Limit Reached</h2>
+            <p style="margin: 1rem 0; color: #b3b3b3;">
+                You've reached your limit of 10 song uploads. Your limit will reset in:
+            </p>
+            
+            <div class="countdown-timer" id="countdownTimer">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;" id="countdownDisplay">4h 59m 32s</div>
+                <div style="font-size: 0.9rem;">until you can upload more songs</div>
+            </div>
+            
+            <div style="margin: 2rem 0;">
+                <p style="color: #ffd700; margin-bottom: 1rem;">
+                    <i class="fas fa-crown"></i> Upgrade to Premium for unlimited uploads!
+                </p>
+                <button class="btn btn-premium" style="margin-right: 1rem;" onclick="switchModal('limitModal', 'subscriptionModal')">
+                    <i class="fas fa-crown"></i> Get Premium Now
+                </button>
+                <button class="btn btn-secondary" onclick="closeModal('limitModal')">
+                    Wait for Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('loginModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2>Log in to MusicFlow</h2>
+            
+            <div class="social-login">
+                <a href="#" class="social-btn">
+                    <i class="fab fa-google"></i>
+                    Continue with Google
+                </a>
+                <a href="#" class="social-btn">
+                    <i class="fab fa-facebook"></i>
+                    Continue with Facebook
+                </a>
+                <a href="#" class="social-btn">
+                    <i class="fab fa-apple"></i>
+                    Continue with Apple
+                </a>
+            </div>
+            
+            <div style="text-align: center; margin: 2rem 0; color: #b3b3b3;">or</div>
+            
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email or username</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    Log In
+                </button>
+            </form>
+            
+            <p style="margin-top: 2rem; color: #b3b3b3;">
+                Don't have an account? 
+                <a href="#" style="color: #1db954;" onclick="switchModal('loginModal', 'signupModal')">Sign up for MusicFlow</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('signupModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2>Sign up to start listening</h2>
+            
+            <form class="auth-form" id="signupForm">
+                <div class="form-group">
+                    <label for="signupEmail">Email address</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Create a password</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupName">Full name</label>
+                    <input type="text" id="signupName" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    Sign Up
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin: 2rem 0; color: #b3b3b3;">or</div>
+            
+            <div class="social-login">
+                <a href="#" class="social-btn">
+                    <i class="fab fa-google"></i>
+                    Sign up with Google
+                </a>
+                <a href="#" class="social-btn">
+                    <i class="fab fa-facebook"></i>
+                    Sign up with Facebook
+                </a>
+                <a href="#" class="social-btn">
+                    <i class="fab fa-apple"></i>
+                    Sign up with Apple
+                </a>
+            </div>
+            
+            <p style="margin-top: 2rem; color: #b3b3b3;">
+                Already have an account? 
+                <a href="#" style="color: #1db954;" onclick="switchModal('signupModal', 'loginModal')">Log in here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Hidden Audio Element -->
+    <audio id="audioPlayer" style="display: none;"></audio>
+
+    <script>
+        // Enhanced Music Data with Subscription System
+        const musicData = {
+            userSongs: [],
+            sampleSongs: [
+                {
+                    id: 'sample1',
+                    title: 'Demo Track 1',
+                    artist: 'Sample Artist',
+                    genre: 'Electronic',
+                    duration: '3:45',
+                    audioUrl: 'https://www.soundjay.com/misc/sounds/rain-01.wav',
+                    thumbnail: null,
+                    color: '#ff6b6b'
+                },
+                {
+                    id: 'sample2',
+                    title: 'Demo Track 2',
+                    artist: 'Sample Artist',
+                    genre: 'Ambient',
+                    duration: '2:30',
+                    audioUrl: 'https://www.soundjay.com/misc/sounds/wind-1.wav',
+                    thumbnail: null,
+                    color: '#4ecdc4'
+                }
+            ]
+        };
+
+        // Subscription and User Management
+        let userProfile = {
+            isLoggedIn: false,
+            isPremium: false,
+            subscriptionType: 'free',
+            name: null,
+            email: null,
+            uploadLimit: {
+                maxSongs: 10,
+                currentCount: 0,
+                resetTime: null,
+                windowHours: 5
+            }
+        };
+
+        // Audio player state
+        let audioPlayer = null;
+        let currentSong = null;
+        let isPlaying = false;
+        let currentPlaylist = [];
+        let currentIndex = 0;
+        let volume = 0.7;
+        let isShuffle = false;
+        let isRepeat = false;
+        let countdownInterval = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAudioPlayer();
+            loadUserProfile();
+            initializeUploadLimits();
+            loadUserMusic();
+            loadSampleSongs();
+            initializeEventListeners();
+            setupFileUpload();
+            updateSubscriptionUI();
+            startCountdownTimer();
+        });
+
+        // Subscription Management
+        function initializeUploadLimits() {
+            const savedLimits = localStorage.getItem('musicflow_upload_limits');
+            if (savedLimits) {
+                const limits = JSON.parse(savedLimits);
+                userProfile.uploadLimit = { ...userProfile.uploadLimit, ...limits };
+            }
+
+            // Set initial reset time if not set
+            if (!userProfile.uploadLimit.resetTime) {
+                userProfile.uploadLimit.resetTime = Date.now() + (5 * 60 * 60 * 1000); // 5 hours from now
+                saveUploadLimits();
+            }
+
+            // Check if reset time has passed
+            if (Date.now() > userProfile.uploadLimit.resetTime && !userProfile.isPremium) {
+                resetUploadLimits();
+            }
+        }
+
+        function saveUploadLimits() {
+            localStorage.setItem('musicflow_upload_limits', JSON.stringify(userProfile.uploadLimit));
+        }
+
+        function resetUploadLimits() {
+            if (!userProfile.isPremium) {
+                userProfile.uploadLimit.currentCount = 0;
+                userProfile.uploadLimit.resetTime = Date.now() + (5 * 60 * 60 * 1000);
+                saveUploadLimits();
+                updateSubscriptionUI();
+                showNotification('Upload limit reset! You can now upload 10 more songs.', 'success');
+            }
+        }
+
+        function checkUploadLimit() {
+            if (userProfile.isPremium) {
+                openModal('uploadModal');
+                return true;
+            }
+
+            if (userProfile.uploadLimit.currentCount >= userProfile.uploadLimit.maxSongs) {
+                openModal('limitModal');
+                return false;
+            }
+
+            openModal('uploadModal');
+            return true;
+        }
+
+        function canUploadSongs(count = 1) {
+            if (userProfile.isPremium) return true;
+            return userProfile.uploadLimit.currentCount + count <= userProfile.uploadLimit.maxSongs;
+        }
+
+        function incrementUploadCount(count = 1) {
+            if (!userProfile.isPremium) {
+                userProfile.uploadLimit.currentCount += count;
+                saveUploadLimits();
+                updateSubscriptionUI();
+            }
+        }
+
+        function updateSubscriptionUI() {
+            const subscriptionBar = document.getElementById('subscriptionBar');
+            const premiumBanner = document.getElementById('premiumBanner');
+            const usageText = document.getElementById('usageText');
+            const usageProgress = document.getElementById('usageProgress');
+            const timeRemainingText = document.getElementById('timeRemainingText');
+            const addSongBtn = document.getElementById('addSongBtn');
+            const mainContent = document.getElementById('mainContent');
+
+            if (userProfile.isPremium) {
+                subscriptionBar.classList.remove('show');
+                premiumBanner.style.display = 'none';
+                mainContent.classList.remove('with-subscription-bar');
+                addSongBtn.disabled = false;
+            } else {
+                subscriptionBar.classList.add('show');
+                premiumBanner.style.display = 'block';
+                mainContent.classList.add('with-subscription-bar');
+                
+                const current = userProfile.uploadLimit.currentCount;
+                const max = userProfile.uploadLimit.maxSongs;
+                const percentage = (current / max) * 100;
+                
+                usageText.textContent = `Songs uploaded: ${current}/${max}`;
+                usageProgress.style.width = percentage + '%';
+                
+                addSongBtn.disabled = current >= max;
+                
+                updateTimeRemaining();
+            }
+
+            updateUploadModal();
+        }
+
+        function updateUploadModal() {
+            const uploadLimitWarning = document.getElementById('uploadLimitWarning');
+            const remainingSongs = document.getElementById('remainingSongs');
+            const uploadArea = document.getElementById('uploadArea');
+            const chooseFilesBtn = document.getElementById('chooseFilesBtn');
+
+            if (userProfile.isPremium) {
+                uploadLimitWarning.style.display = 'none';
+                uploadArea.classList.remove('disabled');
+                chooseFilesBtn.disabled = false;
+            } else {
+                const remaining = userProfile.uploadLimit.maxSongs - userProfile.uploadLimit.currentCount;
+                
+                if (remaining > 0) {
+                    uploadLimitWarning.style.display = 'block';
+                    remainingSongs.textContent = remaining;
+                    uploadArea.classList.remove('disabled');
+                    chooseFilesBtn.disabled = false;
+                } else {
+                    uploadLimitWarning.style.display = 'block';
+                    remainingSongs.textContent = '0';
+                    uploadArea.classList.add('disabled');
+                    chooseFilesBtn.disabled = true;
+                }
+            }
+        }
+
+        function updateTimeRemaining() {
+            if (userProfile.isPremium) return;
+
+            const timeRemainingText = document.getElementById('timeRemainingText');
+            const now = Date.now();
+            const resetTime = userProfile.uploadLimit.resetTime;
+            const timeLeft = resetTime - now;
+
+            if (timeLeft > 0) {
+                const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                timeRemainingText.textContent = `${hours}h ${minutes.toString().padStart(2, '0')}m remaining`;
+            } else {
+                resetUploadLimits();
+            }
+        }
+
+        function startCountdownTimer() {
+            // Update countdown every minute
+            setInterval(updateTimeRemaining, 60000);
+            
+            // Update limit modal countdown every second
+            countdownInterval = setInterval(updateLimitModalCountdown, 1000);
+        }
+
+        function updateLimitModalCountdown() {
+            const countdownDisplay = document.getElementById('countdownDisplay');
+            if (!countdownDisplay) return;
+
+            const now = Date.now();
+            const resetTime = userProfile.uploadLimit.resetTime;
+            const timeLeft = resetTime - now;
+
+            if (timeLeft > 0) {
+                const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                
+                countdownDisplay.textContent = `${hours}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+            } else {
+                resetUploadLimits();
+                closeModal('limitModal');
+            }
+        }
+
+        // Subscription Plan Selection
+        function selectPlan(planType) {
+            if (planType === 'free') {
+                showNotification('You are already on the free plan.', 'info');
+                return;
+            }
+
+            // Simulate payment process
+            showNotification('Redirecting to payment...', 'info');
+            
+            setTimeout(() => {
+                userProfile.isPremium = true;
+                userProfile.subscriptionType = planType;
+                saveUserProfile();
+                updateAuthUI();
+                updateSubscriptionUI();
+                closeModal('subscriptionModal');
+                showNotification(`Welcome to MusicFlow ${planType.charAt(0).toUpperCase() + planType.slice(1)}! 🎉`, 'success');
+            }, 2000);
+        }
+
+        // Enhanced file upload with limit checking
+        async function handleFiles(files) {
+            if (!canUploadSongs(files.length)) {
+                openModal('limitModal');
+                return;
+            }
+
+            const supportedFormats = ['audio/mpeg', 'audio/wav', 'audio/flac', 'audio/m4a', 'audio/ogg'];
+            let successCount = 0;
+            
+            for (let file of files) {
+                if (!supportedFormats.some(format => file.type.includes(format.split('/')[1]))) {
+                    showNotification(`${file.name} is not a supported audio format`, 'error');
+                    continue;
+                }
+
+                if (!canUploadSongs(1)) {
+                    showNotification('Upload limit reached. Please upgrade to premium or wait for reset.', 'warning');
+                    break;
+                }
+
+                await processAudioFile(file);
+                incrementUploadCount(1);
+                successCount++;
+            }
+
+            if (successCount > 0) {
+                closeModal('uploadModal');
+                loadUserMusic();
+                showNotification(`${successCount} song(s) uploaded successfully!`, 'success');
+            }
+        }
+
+        // Initialize audio player
+        function initializeAudioPlayer() {
+            audioPlayer = document.getElementById('audioPlayer');
+            audioPlayer.volume = volume;
+            
+            // Audio event listeners
+            audioPlayer.addEventListener('loadedmetadata', updateDuration);
+            audioPlayer.addEventListener('timeupdate', updateProgress);
+            audioPlayer.addEventListener('ended', handleSongEnd);
+            audioPlayer.addEventListener('loadstart', showLoading);
+            audioPlayer.addEventListener('canplay', hideLoading);
+            audioPlayer.addEventListener('error', handleAudioError);
+        }
+
+        // Setup file upload functionality
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            // Click to upload
+            uploadArea.addEventListener('click', () => {
+                if (!uploadArea.classList.contains('disabled')) {
+                    fileInput.click();
+                }
+            });
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!uploadArea.classList.contains('disabled')) {
+                    uploadArea.classList.add('dragover');
+                }
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                if (!uploadArea.classList.contains('disabled')) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        // Process audio file and extract metadata
+        async function processAudioFile(file) {
+            showUploadProgress(true);
+            
+            try {
+                // Create URL for the file
+                const audioUrl = URL.createObjectURL(file);
+                
+                // Extract metadata using HTML5 Audio
+                const metadata = await extractMetadata(file, audioUrl);
+                
+                // Generate unique ID
+                const songId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                
+                // Create song object
+                const song = {
+                    id: songId,
+                    title: metadata.title || file.name.replace(/\.[^/.]+$/, ""),
+                    artist: metadata.artist || 'Unknown Artist',
+                    album: metadata.album || 'Unknown Album',
+                    genre: metadata.genre || 'Unknown',
+                    duration: metadata.duration || '0:00',
+                    audioUrl: audioUrl,
+                    thumbnail: metadata.thumbnail,
+                    color: generateRandomColor(),
+                    file: file,
+                    uploadDate: new Date().toISOString()
+                };
+
+                // Add to user songs
+                musicData.userSongs.push(song);
+                
+                // Save to localStorage for persistence
+                saveUserSongs();
+                
+            } catch (error) {
+                console.error('Error processing file:', error);
+                showNotification(`Error processing ${file.name}`, 'error');
+            }
+            
+            showUploadProgress(false);
+        }
+
+        // Extract metadata from audio file
+        async function extractMetadata(file, audioUrl) {
+            return new Promise((resolve) => {
+                const audio = new Audio();
+                
+                audio.addEventListener('loadedmetadata', () => {
+                    const duration = formatTime(audio.duration);
+                    
+                    // Try to extract title and artist from filename
+                    const filename = file.name.replace(/\.[^/.]+$/, "");
+                    const parts = filename.split(' - ');
+                    
+                    let title = filename;
+                    let artist = 'Unknown Artist';
+                    
+                    if (parts.length >= 2) {
+                        artist = parts[0].trim();
+                        title = parts[1].trim();
+                    }
+
+                    resolve({
+                        title: title,
+                        artist: artist,
+                        duration: duration,
+                        thumbnail: null
+                    });
+                });
+
+                audio.addEventListener('error', () => {
+                    resolve({
+                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        artist: 'Unknown Artist',
+                        duration: '0:00',
+                        thumbnail: null
+                    });
+                });
+
+                audio.src = audioUrl;
+            });
+        }
+
+        // Load user music
+        function loadUserMusic() {
+            loadUserSongsFromStorage();
+            const container = document.getElementById('userMusic');
+            container.innerHTML = '';
+            
+            if (musicData.userSongs.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <i class="fas fa-music" style="font-size: 3rem; color: #b3b3b3; margin-bottom: 1rem;"></i>
+                        <p style="color: #b3b3b3; margin-bottom: 1rem;">No music in your library yet</p>
+                        <button class="btn btn-primary" onclick="checkUploadLimit()">Add Your First Song</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            musicData.userSongs.forEach(song => {
+                const songCard = createSongCard(song);
+                container.appendChild(songCard);
+            });
+
+            updateSidebarSongs();
+        }
+
+        // Load sample songs
+        function loadSampleSongs() {
+            const container = document.getElementById('sampleSongs');
+            container.innerHTML = '';
+            
+            musicData.sampleSongs.forEach(song => {
+                const songCard = createSongCard(song);
+                container.appendChild(songCard);
+            });
+        }
+
+        // Create enhanced song card
+        function createSongCard(song) {
+            const card = document.createElement('div');
+            card.className = 'music-card fade-in-up';
+            
+            const imageContent = song.thumbnail 
+                ? `<img src="${song.thumbnail}" alt="${song.title}">`
+                : `<span style="font-size: 3rem;">🎵</span>`;
+            
+            card.innerHTML = `
+                <div class="card-image" style="background: linear-gradient(135deg, ${song.color}22 0%, ${song.color}44 100%);">
+                    ${imageContent}
+                    <button class="play-button" onclick="playSong('${song.id}')">
+                        <i class="fas fa-play"></i>
+                    </button>
+                </div>
+                <div class="card-title">${song.title}</div>
+                <div class="card-artist">${song.artist}</div>
+                <div class="card-artist" style="font-size: 0.8rem; margin-top: 4px;">${song.genre} • ${song.duration}</div>
+            `;
+            
+            return card;
+        }
+
+        // Enhanced play song function
+        function playSong(songId) {
+            const allSongs = [...musicData.userSongs, ...musicData.sampleSongs];
+            const song = allSongs.find(s => s.id === songId);
+            
+            if (!song) {
+                showNotification('Song not found', 'error');
+                return;
+            }
+
+            if (!song.audioUrl) {
+                showNotification('Audio file not available', 'error');
+                return;
+            }
+
+            currentSong = song;
+            currentPlaylist = allSongs;
+            currentIndex = allSongs.findIndex(s => s.id === songId);
+            
+            // Load and play audio
+            audioPlayer.src = song.audioUrl;
+            audioPlayer.load();
+            
+            updatePlayerDisplay();
+            
+            // Auto-play when ready
+            audioPlayer.addEventListener('canplay', () => {
+                audioPlayer.play()
+                    .then(() => {
+                        isPlaying = true;
+                        updatePlayButton();
+                        showVisualizer(true);
+                    })
+                    .catch(error => {
+                        console.error('Playback failed:', error);
+                        showNotification('Playback failed', 'error');
+                    });
+            }, { once: true });
+        }
+
+        // User Profile Management
+        function loadUserProfile() {
+            const saved = localStorage.getItem('musicflow_user_profile');
+            if (saved) {
+                const profile = JSON.parse(saved);
+                userProfile = { ...userProfile, ...profile };
+                updateAuthUI();
+            }
+        }
+
+        function saveUserProfile() {
+            localStorage.setItem('musicflow_user_profile', JSON.stringify(userProfile));
+        }
+
+        // Enhanced Auth Functions
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            
+            setTimeout(() => {
+                userProfile.isLoggedIn = true;
+                userProfile.name = email.split('@')[0];
+                userProfile.email = email;
+                saveUserProfile();
+                updateAuthUI();
+                closeModal('loginModal');
+                showNotification('Welcome back! Logged in successfully.', 'success');
+            }, 1000);
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const email = document.getElementById('signupEmail').value;
+            const name = document.getElementById('signupName').value;
+            
+            setTimeout(() => {
+                userProfile.isLoggedIn = true;
+                userProfile.name = name;
+                userProfile.email = email;
+                saveUserProfile();
+                updateAuthUI();
+                closeModal('signupModal');
+                showNotification('Account created successfully! Welcome to MusicFlow.', 'success');
+            }, 1000);
+        }
+
+        function updateAuthUI() {
+            const navActions = document.getElementById('navActions');
+            if (userProfile.isLoggedIn) {
+                const premiumBadge = userProfile.isPremium ? `<span class="premium-badge">Premium</span>` : '';
+                navActions.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="color: #b3b3b3;">Welcome, ${userProfile.name}${premiumBadge}</span>
+                        <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                    </div>
+                `;
+            } else {
+                navActions.innerHTML = `
+                    <a href="#" class="btn btn-secondary" onclick="openModal('loginModal')">Log in</a>
+                    <a href="#" class="btn btn-primary" onclick="openModal('signupModal')">Sign up</a>
+                `;
+            }
+        }
+
+        function logout() {
+            userProfile.isLoggedIn = false;
+            userProfile.isPremium = false;
+            userProfile.subscriptionType = 'free';
+            userProfile.name = null;
+            userProfile.email = null;
+            saveUserProfile();
+            updateAuthUI();
+            updateSubscriptionUI();
+            showNotification('Logged out successfully.', 'info');
+        }
+
+        // Player Functions (same as before with enhancements)
+        function updatePlayerDisplay() {
+            if (!currentSong) return;
+
+            document.getElementById('currentTrackTitle').textContent = currentSong.title;
+            document.getElementById('currentTrackArtist').textContent = currentSong.artist;
+            
+            const trackImage = document.getElementById('playerTrackImage');
+            if (currentSong.thumbnail) {
+                trackImage.innerHTML = `<img src="${currentSong.thumbnail}" alt="${currentSong.title}">`;
+            } else {
+                trackImage.innerHTML = `<span style="font-size: 1.5rem;">🎵</span>`;
+                trackImage.style.background = `linear-gradient(135deg, ${currentSong.color} 0%, ${currentSong.color}88 100%)`;
+            }
+        }
+
+        function togglePlayPause() {
+            if (!currentSong) {
+                showNotification('Please select a song first', 'info');
+                return;
+            }
+
+            if (isPlaying) {
+                audioPlayer.pause();
+                isPlaying = false;
+                showVisualizer(false);
+            } else {
+                audioPlayer.play()
+                    .then(() => {
+                        isPlaying = true;
+                        showVisualizer(true);
+                    })
+                    .catch(error => {
+                        console.error('Playback failed:', error);
+                        showNotification('Playback failed', 'error');
+                    });
+            }
+            
+            updatePlayButton();
+        }
+
+        function updatePlayButton() {
+            const playBtn = document.getElementById('playPauseBtn');
+            const playIcon = playBtn.querySelector('i');
+            
+            if (isPlaying) {
+                playIcon.className = 'fas fa-pause';
+                document.querySelector('.current-track').classList.add('pulse');
+            } else {
+                playIcon.className = 'fas fa-play';
+                document.querySelector('.current-track').classList.remove('pulse');
+            }
+        }
+
+        function showVisualizer(show) {
+            const visualizer = document.getElementById('audioVisualizer');
+            visualizer.style.display = show ? 'flex' : 'none';
+        }
+
+        function updateDuration() {
+            const totalTime = document.getElementById('totalTime');
+            totalTime.textContent = formatTime(audioPlayer.duration);
+        }
+
+        function updateProgress() {
+            if (!audioPlayer.duration) return;
+            
+            const progress = document.getElementById('progress');
+            const currentTime = document.getElementById('currentTime');
+            
+            const percentage = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+            progress.style.width = percentage + '%';
+            currentTime.textContent = formatTime(audioPlayer.currentTime);
+        }
+
+        function handleSongEnd() {
+            if (isRepeat) {
+                audioPlayer.currentTime = 0;
+                audioPlayer.play();
+            } else {
+                playNext();
+            }
+        }
+
+        function playNext() {
+            if (currentPlaylist.length === 0) return;
+            
+            if (isShuffle) {
+                currentIndex = Math.floor(Math.random() * currentPlaylist.length);
+            } else {
+                currentIndex = (currentIndex + 1) % currentPlaylist.length;
+            }
+            
+            playSong(currentPlaylist[currentIndex].id);
+        }
+
+        function playPrevious() {
+            if (currentPlaylist.length === 0) return;
+            
+            if (isShuffle) {
+                currentIndex = Math.floor(Math.random() * currentPlaylist.length);
+            } else {
+                currentIndex = currentIndex === 0 ? currentPlaylist.length - 1 : currentIndex - 1;
+            }
+            
+            playSong(currentPlaylist[currentIndex].id);
+        }
+
+        // Initialize event listeners
+        function initializeEventListeners() {
+            // Player controls
+            document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+            document.getElementById('nextBtn').addEventListener('click', playNext);
+            document.getElementById('prevBtn').addEventListener('click', playPrevious);
+            document.getElementById('shuffleBtn').addEventListener('click', toggleShuffle);
+            document.getElementById('repeatBtn').addEventListener('click', toggleRepeat);
+            
+            // Progress bar
+            document.getElementById('progressBar').addEventListener('click', handleProgressClick);
+            
+            // Volume controls
+            document.getElementById('volumeBar').addEventListener('click', handleVolumeClick);
+            document.getElementById('volumeBtn').addEventListener('click', toggleMute);
+            
+            // Search
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            
+            // Auth forms
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+        }
+
+        // Handle progress bar click
+        function handleProgressClick(e) {
+            if (!audioPlayer.duration) return;
+            
+            const progressBar = e.currentTarget;
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audioPlayer.currentTime = percent * audioPlayer.duration;
+        }
+
+        // Handle volume click
+        function handleVolumeClick(e) {
+            const volumeBar = e.currentTarget;
+            const rect = volumeBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            setVolume(percent);
+        }
+
+        // Set volume
+        function setVolume(level) {
+            volume = Math.max(0, Math.min(1, level));
+            audioPlayer.volume = volume;
+            
+            const volumeProgress = document.getElementById('volumeProgress');
+            volumeProgress.style.width = (volume * 100) + '%';
+            
+            const volumeBtn = document.getElementById('volumeBtn');
+            const volumeIcon = volumeBtn.querySelector('i');
+            
+            if (volume === 0) {
+                volumeIcon.className = 'fas fa-volume-mute';
+            } else if (volume < 0.5) {
+                volumeIcon.className = 'fas fa-volume-down';
+            } else {
+                volumeIcon.className = 'fas fa-volume-up';
+            }
+        }
+
+        function toggleMute() {
+            if (audioPlayer.volume > 0) {
+                audioPlayer.volume = 0;
+                setVolume(0);
+            } else {
+                setVolume(volume || 0.7);
+            }
+        }
+
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            const shuffleBtn = document.getElementById('shuffleBtn');
+            shuffleBtn.style.color = isShuffle ? '#1db954' : '#b3b3b3';
+            showNotification(`Shuffle ${isShuffle ? 'on' : 'off'}`, 'info');
+        }
+
+        function toggleRepeat() {
+            isRepeat = !isRepeat;
+            const repeatBtn = document.getElementById('repeatBtn');
+            repeatBtn.style.color = isRepeat ? '#1db954' : '#b3b3b3';
+            showNotification(`Repeat ${isRepeat ? 'on' : 'off'}`, 'info');
+        }
+
+        // Handle search
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase();
+            const allSongs = [...musicData.userSongs, ...musicData.sampleSongs];
+            
+            if (query.length === 0) {
+                loadUserMusic();
+                loadSampleSongs();
+                return;
+            }
+            
+            const filteredSongs = allSongs.filter(song => 
+                song.title.toLowerCase().includes(query) || 
+                song.artist.toLowerCase().includes(query) ||
+                song.genre.toLowerCase().includes(query) ||
+                (song.album && song.album.toLowerCase().includes(query))
+            );
+            
+            displaySearchResults(filteredSongs);
+        }
+
+        // Display search results
+        function displaySearchResults(songs) {
+            const userContainer = document.getElementById('userMusic');
+            userContainer.innerHTML = '';
+            
+            if (songs.length === 0) {
+                userContainer.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #b3b3b3;">No songs found. Try a different search term.</p>';
+                return;
+            }
+            
+            songs.forEach(song => {
+                const songCard = createSongCard(song);
+                userContainer.appendChild(songCard);
+            });
+        }
+
+        // Utility functions
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function generateRandomColor() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff', '#ff6348', '#2ed573', '#a55eea'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function showUploadProgress(show) {
+            const uploadProgress = document.getElementById('uploadProgress');
+            uploadProgress.style.display = show ? 'block' : 'none';
+        }
+
+        function showLoading() {
+            // Loading indicator
+        }
+
+        function hideLoading() {
+            // Hide loading indicator
+        }
+
+        function handleAudioError(e) {
+            console.error('Audio error:', e);
+            showNotification('Error loading audio file', 'error');
+        }
+
+        // Local storage functions
+        function saveUserSongs() {
+            try {
+                const songsToSave = musicData.userSongs.map(song => ({
+                    ...song,
+                    file: null // Don't save the file object
+                }));
+                localStorage.setItem('musicflow_user_songs', JSON.stringify(songsToSave));
+            } catch (error) {
+                console.error('Error saving songs:', error);
+            }
+        }
+
+        function loadUserSongsFromStorage() {
+            try {
+                const saved = localStorage.getItem('musicflow_user_songs');
+                if (saved) {
+                    musicData.userSongs = JSON.parse(saved);
+                }
+            } catch (error) {
+                console.error('Error loading songs:', error);
+            }
+        }
+
+        // Update sidebar with user songs
+        function updateSidebarSongs() {
+            const container = document.getElementById('userSongsList');
+            container.innerHTML = '';
+            
+            musicData.userSongs.slice(0, 5).forEach(song => {
+                const item = document.createElement('div');
+                item.className = 'sidebar-item';
+                item.innerHTML = `
+                    <i class="fas fa-music"></i>
+                    <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${song.title}</span>
+                `;
+                item.addEventListener('click', () => playSong(song.id));
+                container.appendChild(item);
+            });
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            if (modalId === 'uploadModal') {
+                updateUploadModal();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function switchModal(closeModalId, openModalId) {
+            closeModal(closeModalId);
+            setTimeout(() => openModal(openModalId), 300);
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? '#1db954' : type === 'error' ? '#e74c3c' : type === 'warning' ? '#f39c12' : '#3498db'};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 8px;
+                z-index: 3000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in forwards';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Keyboard shortcuts
+        function handleKeyboardShortcuts(e) {
+            if (e.target.tagName === 'INPUT') return;
+            
+            switch(e.code) {
+                case 'Space':
+                    e.preventDefault();
+                    togglePlayPause();
+                    break;
+                case 'ArrowLeft':
+                    if (audioPlayer.duration) {
+                        audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 10);
+                    }
+                    break;
+                case 'ArrowRight':
+                    if (audioPlayer.duration) {
+                        audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 10);
+                    }
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    setVolume(Math.min(1, volume + 0.1));
+                    break;
+                case 'ArrowDown':
+                    e.preventDefault();
+                    setVolume(Math.max(0, volume - 0.1));
+                    break;
+                case 'KeyN':
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        playNext();
+                    }
+                    break;
+                case 'KeyP':
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        playPrevious();
+                    }
+                    break;
+                case 'KeyS':
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        toggleShuffle();
+                    }
+                    break;
+                case 'KeyR':
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        toggleRepeat();
+                    }
+                    break;
+                case 'KeyU':
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        checkUploadLimit();
+                    }
+                    break;
+            }
+        }
+
+        // Console welcome message
+        console.log(`
+        🎵 MusicFlow Enhanced with Subscription System
+        =============================================
+        
+        Features:
+        ✅ Real audio playback with HTML5 Audio API
+        ✅ Subscription-based upload limits (10 songs per 5 hours for free users)
+        ✅ Premium subscription with unlimited uploads
+        ✅ Automatic metadata extraction from uploaded files
+        ✅ Audio waveform visualization
+        ✅ Advanced player controls (shuffle, repeat, volume)
+        ✅ Drag & drop file upload with limit checking
+        ✅ Local storage persistence
+        ✅ Keyboard shortcuts
+        ✅ Search functionality
+        ✅ Responsive design
+        ✅ Real-time upload limit tracking
+        ✅ Countdown timer for limit reset
+        
+        Subscription Plans:
+        - Free: 10 songs per 5 hours
+        - Premium ($9.99/month): Unlimited uploads + premium features
+        - Pro ($19.99/month): Everything + advanced features
+        
+        Keyboard Shortcuts:
+        - Space: Play/Pause
+        - Arrow Left/Right: Seek ±10s
+        - Arrow Up/Down: Volume ±10%
+        - Ctrl+N: Next track
+        - Ctrl+P: Previous track
+        - Ctrl+S: Toggle shuffle
+        - Ctrl+R: Toggle repeat
+        - Ctrl+U: Upload files (with limit check)
+        
+        Ready to rock with subscription limits! 🎸
+        `);
+    </script>
+</body>
+</html>
